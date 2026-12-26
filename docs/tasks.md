@@ -25,10 +25,10 @@
 
 ## Stage 1: Setup
 
-- [ ] **T1.1 Create the project** (Human)
+- [x] **T1.1 Create the project** (Human)
   - Do: run `create-next-app` with the recommended defaults. Then add the `docs` folder.
   - Done when: the starter page opens locally, and the first commit exists.
-- [ ] **T1.2 Add the agent rules** (Human)
+- [x] **T1.2 Add the agent rules** (Human)
   - Do: `create-next-app` already creates an `AGENTS.md`. Keep its generated blocks and add the project rules below them. If you use Claude Code, make sure `CLAUDE.md` exists and contains the line `@AGENTS.md`.
   - Done when: a new agent session can say which rules apply to `.env` files and the database.
 - [ ] **T1.3 Packages and test tools** (Agent)
