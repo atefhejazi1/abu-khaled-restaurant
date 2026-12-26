@@ -5,6 +5,7 @@ import { useState } from "react";
 import { addItem, type AddableItem } from "@/lib/domain/cart-lines";
 
 import { newLineId, setCartLines, useCartLines } from "./cart-store";
+import { Button } from "./ui";
 
 export const MAX_QUANTITY_MESSAGE = "الحد الأقصى 20 من هذا الصنف في الطلب الواحد";
 
@@ -23,16 +24,12 @@ export function AddToCartButton({ item }: { item: AddableItem }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <button
-        type="button"
-        onClick={onAdd}
-        className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white active:bg-emerald-800"
-      >
+    <div className="flex shrink-0 flex-col items-end gap-1">
+      <Button onClick={onAdd} className="min-w-20">
         أضف
-      </button>
+      </Button>
       {limitReached && (
-        <p role="alert" className="text-end text-xs text-red-700">
+        <p role="alert" className="max-w-40 text-end text-xs text-danger-dark">
           {MAX_QUANTITY_MESSAGE}
         </p>
       )}

@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 
 import { MAX_QUANTITY_MESSAGE } from "@/app/_components/add-to-cart-button";
 import { setCartLines, useCartLines } from "@/app/_components/cart-store";
+import { Button, Card, Field, Notice } from "@/app/_components/ui";
 import { orderTotal } from "@/lib/domain/cart";
 import type { CartItemLine } from "@/lib/domain/cart-lines";
 import { ORDER_TYPE_LABELS } from "@/lib/domain/labels";
@@ -45,12 +46,15 @@ export function CheckoutForm() {
 
   if (lines.length === 0 && !pending) {
     return (
-      <div className="flex flex-col gap-4">
-        <p className="text-zinc-600">السلة فارغة</p>
-        <Link href="/" className="text-emerald-700 underline">
+      <Card className="flex flex-col gap-4">
+        <p className="text-muted">السلة فارغة</p>
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center font-bold text-ember underline"
+        >
           العودة إلى القائمة
         </Link>
-      </div>
+      </Card>
     );
   }
 
@@ -139,100 +143,104 @@ export function CheckoutForm() {
         event.preventDefault();
         void send(lines);
       }}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
     >
-      <ul className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200">
-        {lines.map((line) => (
-          <li key={line.lineId} className="flex justify-between gap-3 p-3 text-sm">
-            <span>
-              {line.name} × {line.quantity}
-              {line.note && <span className="block text-zinc-600">{line.note}</span>}
-            </span>
-            <span>{formatPrice(line.priceAgorot * line.quantity)}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="flex justify-between text-lg font-bold">
-        <span>المجموع</span>
-        <span>{formatPrice(orderTotal(lines))}</span>
-      </div>
-
-      <TextField
-        id="firstName"
-        label="الاسم الأول"
-        value={firstName}
-        onChange={setFirstName}
-        maxLength={TEXT_LIMITS.customerFirstName}
-        autoComplete="given-name"
-        missing={missing.includes("firstName")}
-      />
-      <TextField
-        id="familyName"
-        label="اسم العائلة"
-        value={familyName}
-        onChange={setFamilyName}
-        maxLength={TEXT_LIMITS.customerFamilyName}
-        autoComplete="family-name"
-        missing={missing.includes("familyName")}
-      />
-      <TextField
-        id="phone"
-        label="رقم الهاتف"
-        value={phone}
-        onChange={setPhone}
-        maxLength={TEXT_LIMITS.customerPhone}
-        autoComplete="tel"
-        type="tel"
-        missing={missing.includes("phone")}
-      />
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-medium">نوع الطلب</legend>
-        <div className="flex gap-3">
-          {(Object.keys(ORDER_TYPE_LABELS) as OrderType[]).map((type) => (
-            <label
-              key={type}
-              className={`flex-1 cursor-pointer rounded-xl border px-4 py-3 text-center font-medium ${
-                orderType === type
-                  ? "border-emerald-700 bg-emerald-50 text-emerald-800"
-                  : "border-zinc-300"
-              }`}
-            >
-              <input
-                type="radio"
-                name="orderType"
-                value={type}
-                checked={orderType === type}
-                onChange={() => setOrderType(type)}
-                className="sr-only"
-              />
-              {ORDER_TYPE_LABELS[type]}
-            </label>
+      <Card className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-line">
+          {lines.map((line) => (
+            <li key={line.lineId} className="flex justify-between gap-3 py-2 first:pt-0">
+              <span>
+                <span className="font-bold">{line.name}</span> × {line.quantity}
+                {line.note && <span className="block text-sm text-muted">{line.note}</span>}
+              </span>
+              <span className="font-bold">{formatPrice(line.priceAgorot * line.quantity)}</span>
+            </li>
           ))}
+        </ul>
+        <div className="flex justify-between border-t border-line pt-3 text-xl font-bold">
+          <span>المجموع</span>
+          <span>{formatPrice(orderTotal(lines))}</span>
         </div>
-        {missing.includes("orderType") && (
-          <p className="text-sm text-red-700">{REQUIRED}</p>
-        )}
-      </fieldset>
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <TextField
+          id="firstName"
+          label="الاسم الأول"
+          value={firstName}
+          onChange={setFirstName}
+          maxLength={TEXT_LIMITS.customerFirstName}
+          autoComplete="given-name"
+          missing={missing.includes("firstName")}
+        />
+        <TextField
+          id="familyName"
+          label="اسم العائلة"
+          value={familyName}
+          onChange={setFamilyName}
+          maxLength={TEXT_LIMITS.customerFamilyName}
+          autoComplete="family-name"
+          missing={missing.includes("familyName")}
+        />
+        <TextField
+          id="phone"
+          label="رقم الهاتف"
+          value={phone}
+          onChange={setPhone}
+          maxLength={TEXT_LIMITS.customerPhone}
+          autoComplete="tel"
+          type="tel"
+          missing={missing.includes("phone")}
+        />
+      </Card>
+
+      <Card as="section">
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 font-bold">نوع الطلب</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {(Object.keys(ORDER_TYPE_LABELS) as OrderType[]).map((type) => (
+              <label
+                key={type}
+                className={`flex min-h-14 cursor-pointer items-center justify-center rounded-xl border-2 px-4 text-lg font-bold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ember ${
+                  orderType === type
+                    ? "border-ember bg-ember-soft text-ember-dark"
+                    : "border-field bg-surface text-ink"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="orderType"
+                  value={type}
+                  checked={orderType === type}
+                  onChange={() => setOrderType(type)}
+                  className="sr-only"
+                />
+                {ORDER_TYPE_LABELS[type]}
+              </label>
+            ))}
+          </div>
+          {missing.includes("orderType") && (
+            <p className="text-sm text-danger-dark">{REQUIRED}</p>
+          )}
+        </fieldset>
+      </Card>
 
       {problem?.kind === "unavailable" && (
-        <div role="alert" className="flex flex-col gap-2 rounded-xl bg-red-50 p-4 text-red-800">
-          <p>
-            هذه الأصناف لم تعد متوفرة: {problem.menuItemIds.map(nameOf).join("، ")}
-          </p>
-          <button
-            type="button"
+        <Notice className="flex flex-col gap-3">
+          <p>هذه الأصناف لم تعد متوفرة: {problem.menuItemIds.map(nameOf).join("، ")}</p>
+          <Button
+            variant="danger"
             onClick={() => removeUnavailable(problem.menuItemIds)}
-            className="self-start rounded-lg bg-red-700 px-4 py-2 text-white"
+            className="self-start"
           >
             احذفها من السلة
-          </button>
-        </div>
+          </Button>
+        </Notice>
       )}
 
       {problem?.kind === "price" && (
-        <div role="alert" className="flex flex-col gap-2 rounded-xl bg-amber-50 p-4 text-amber-900">
-          <p>تغيّر سعر بعض الأصناف:</p>
+        <Notice tone="accent" className="flex flex-col gap-3">
+          <p className="font-bold">تغيّر سعر بعض الأصناف:</p>
           <ul>
             {problem.changes.map((change) => (
               <li key={change.menuItemId}>
@@ -241,36 +249,25 @@ export function CheckoutForm() {
               </li>
             ))}
           </ul>
-          <button
-            type="button"
+          <Button
             disabled={pending}
             onClick={() => confirmNewPrices(problem.changes)}
-            className="self-start rounded-lg bg-amber-700 px-4 py-2 text-white disabled:opacity-50"
+            className="self-start"
           >
             أوافق وأرسل الطلب
-          </button>
-        </div>
+          </Button>
+        </Notice>
       )}
 
-      {problem?.kind === "limit" && (
-        <p role="alert" className="text-red-700">{MAX_QUANTITY_MESSAGE}</p>
-      )}
+      {problem?.kind === "limit" && <Notice>{MAX_QUANTITY_MESSAGE}</Notice>}
       {problem?.kind === "network" && (
-        <p role="alert" className="text-red-700">
-          لم يصل الطلب. تحقّق من الاتصال وحاول مرة أخرى.
-        </p>
+        <Notice>لم يصل الطلب. تحقّق من الاتصال وحاول مرة أخرى.</Notice>
       )}
-      {problem?.kind === "error" && (
-        <p role="alert" className="text-red-700">حدث خطأ. حاول مرة أخرى.</p>
-      )}
+      {problem?.kind === "error" && <Notice>حدث خطأ. حاول مرة أخرى.</Notice>}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-xl bg-emerald-700 px-4 py-3 font-bold text-white active:bg-emerald-800 disabled:opacity-60"
-      >
+      <Button type="submit" size="lg" block disabled={pending}>
         {pending ? "جارٍ الإرسال…" : "أرسل الطلب"}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -285,28 +282,28 @@ function TextField(props: {
   missing: boolean;
   type?: "text" | "tel";
 }) {
+  const tel = props.type === "tel";
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={props.id} className="font-medium">
+      <label htmlFor={props.id} className="font-bold">
         {props.label}
       </label>
-      <input
+      <Field
         id={props.id}
         type={props.type ?? "text"}
-        inputMode={props.type === "tel" ? "tel" : undefined}
-        dir={props.type === "tel" ? "ltr" : undefined}
+        inputMode={tel ? "tel" : undefined}
+        dir={tel ? "ltr" : undefined}
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
         maxLength={props.maxLength}
         autoComplete={props.autoComplete}
         aria-invalid={props.missing}
         aria-describedby={props.missing ? `${props.id}-error` : undefined}
-        className={`rounded-lg border px-3 py-2 ${
-          props.missing ? "border-red-600" : "border-zinc-300"
-        } ${props.type === "tel" ? "text-end" : ""}`}
+        invalid={props.missing}
+        className={tel ? "text-end" : ""}
       />
       {props.missing && (
-        <p id={`${props.id}-error`} className="text-sm text-red-700">
+        <p id={`${props.id}-error`} className="text-sm text-danger-dark">
           {REQUIRED}
         </p>
       )}

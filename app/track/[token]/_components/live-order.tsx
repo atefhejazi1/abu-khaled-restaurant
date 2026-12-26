@@ -2,12 +2,19 @@
 
 import { useEffect, useState } from "react";
 
-import { LARGE_ORDER_CUSTOMER_MESSAGE, ORDER_TYPE_LABELS } from "@/lib/domain/labels";
+import { Card, Notice } from "@/app/_components/ui";
+import {
+  LARGE_ORDER_CUSTOMER_MESSAGE,
+  ORDER_TYPE_LABELS,
+  STATUS_LABELS,
+} from "@/lib/domain/labels";
 import { formatPrice } from "@/lib/domain/money";
+import type { OrderStatus } from "@/lib/domain/order";
 import type { CustomerOrderView } from "@/lib/domain/order-views";
 import { isFinalStatus } from "@/lib/domain/status-rules";
 
 const POLL_MS = 3000;
+const STEPS: OrderStatus[] = ["new", "preparing", "ready", "delivered"];
 
 /**
  * T3.10 Refreshes every 3 seconds, one request at a time. Pauses while the
@@ -57,46 +64,83 @@ export function LiveOrder({ token, initial }: { token: string; initial: Customer
     };
   }, [token, final]);
 
+  const cancelled = view.status === "cancelled";
+  const current = STEPS.indexOf(view.status);
+
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-start text-2xl font-bold">طلب رقم {view.order_number}</h1>
-        <p className="text-zinc-600">{ORDER_TYPE_LABELS[view.order_type]}</p>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-start text-3xl font-bold">طلب رقم {view.order_number}</h1>
+        <span className="text-muted">{ORDER_TYPE_LABELS[view.order_type]}</span>
       </div>
 
-      <div aria-live="polite" className="rounded-xl border border-zinc-200 p-4">
-        <p className="text-lg">
+      <Card className="flex flex-col gap-4">
+        <p aria-live="polite" className="text-lg">
           حالة الطلب: <span className="font-bold">{view.status_label}</span>
         </p>
-        {view.cancel_reason_text && (
-          <p className="mt-1">سبب الإلغاء: {view.cancel_reason_text}</p>
+
+        {cancelled ? (
+          view.cancel_reason_text && (
+            <Notice>سبب الإلغاء: {view.cancel_reason_text}</Notice>
+          )
+        ) : (
+          // 4-step progress line. Done steps green, current ember, later grey.
+          <ol className="grid grid-cols-4 gap-2">
+            {STEPS.map((step, index) => {
+              const done = index < current || view.status === "delivered";
+              const active = index === current && view.status !== "delivered";
+              return (
+                <li
+                  key={step}
+                  aria-current={index === current ? "step" : undefined}
+                  className="flex flex-col gap-2"
+                >
+                  <span
+                    className={`block rounded-full ${
+                      done ? "h-2 bg-success" : active ? "h-3 bg-ember" : "h-2 bg-line"
+                    }`}
+                  />
+                  <span
+                    className={`text-center text-sm ${
+                      active
+                        ? "font-bold text-ember-dark"
+                        : done
+                          ? "font-medium text-success-dark"
+                          : "text-muted"
+                    }`}
+                  >
+                    {STATUS_LABELS[step]}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
         )}
-      </div>
+      </Card>
 
-      {view.is_large_order && (
-        <p className="rounded-xl bg-amber-50 p-4 text-amber-900">
-          {LARGE_ORDER_CUSTOMER_MESSAGE}
-        </p>
-      )}
+      {view.is_large_order && <Notice tone="accent">{LARGE_ORDER_CUSTOMER_MESSAGE}</Notice>}
 
-      <ul className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200">
-        {view.items.map((item, index) => (
-          <li key={index} className="flex justify-between gap-3 p-3 text-sm">
-            <span>
-              {item.item_name} × {item.quantity}
-              {item.note && <span className="block text-zinc-600">{item.note}</span>}
-            </span>
-            <span>{formatPrice(item.unit_price_agorot * item.quantity)}</span>
-          </li>
-        ))}
-      </ul>
+      <Card className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-line">
+          {view.items.map((item, index) => (
+            <li key={index} className="flex justify-between gap-3 py-2 first:pt-0">
+              <span>
+                <span className="font-bold">{item.item_name}</span> × {item.quantity}
+                {item.note && <span className="block text-sm text-muted">{item.note}</span>}
+              </span>
+              <span className="font-bold">
+                {formatPrice(item.unit_price_agorot * item.quantity)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex justify-between border-t border-line pt-3 text-xl font-bold">
+          <span>المجموع</span>
+          <span>{formatPrice(view.total_agorot)}</span>
+        </div>
+      </Card>
 
-      <div className="flex justify-between text-lg font-bold">
-        <span>المجموع</span>
-        <span>{formatPrice(view.total_agorot)}</span>
-      </div>
-
-      <p className="text-sm text-zinc-600">احفظ رابط هذه الصفحة لمتابعة طلبك</p>
+      <p className="text-sm text-muted">احفظ رابط هذه الصفحة لمتابعة طلبك</p>
     </div>
   );
 }

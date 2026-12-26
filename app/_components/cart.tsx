@@ -16,6 +16,7 @@ import { formatPrice } from "@/lib/domain/money";
 
 import { MAX_QUANTITY_MESSAGE } from "./add-to-cart-button";
 import { setCartLines, useCartLines } from "./cart-store";
+import { Button, Card, Field, buttonClass } from "./ui";
 
 export function Cart() {
   const lines = useCartLines();
@@ -36,64 +37,66 @@ export function Cart() {
   return (
     <>
       <section id="cart" aria-labelledby="cart-heading" className="mt-10 scroll-mt-4">
-        <h2 id="cart-heading" className="mb-3 text-xl font-bold text-start">
+        <h2 id="cart-heading" className="mb-3 text-start text-xl font-bold">
           السلة
         </h2>
 
         {lines.length === 0 ? (
-          <p className="text-zinc-600">السلة فارغة</p>
+          <Card>
+            <p className="text-muted">السلة فارغة</p>
+          </Card>
         ) : (
-          <div className="flex flex-col gap-4">
-            <ul className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+          <Card className="flex flex-col gap-4">
+            <ul className="flex flex-col divide-y divide-line">
               {lines.map((line) => (
-                <li key={line.lineId} className="flex flex-col gap-2 p-4">
+                <li key={line.lineId} className="flex flex-col gap-3 py-3 first:pt-0">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-medium">{line.name}</span>
-                    <span className="text-sm">
+                    <span className="font-bold">{line.name}</span>
+                    <span className="font-bold">
                       {formatPrice(line.priceAgorot * line.quantity)}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
                       aria-label="زيادة"
                       onClick={() => onIncrease(line.lineId)}
-                      className="size-9 rounded-lg border border-zinc-300 text-lg"
+                      className="w-11 px-0 text-xl"
                     >
                       +
-                    </button>
-                    <span className="min-w-6 text-center tabular-nums">
+                    </Button>
+                    <span className="min-w-6 text-center text-lg font-bold tabular-nums">
                       {line.quantity}
                     </span>
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
                       aria-label="إنقاص"
                       onClick={() => {
                         setCartLines(decrease(lines, line.lineId));
                         setLimitLineId(null);
                       }}
                       disabled={line.quantity <= 1}
-                      className="size-9 rounded-lg border border-zinc-300 text-lg disabled:opacity-40"
+                      className="w-11 px-0 text-xl"
                     >
                       −
-                    </button>
+                    </Button>
                     <button
                       type="button"
                       onClick={() => setCartLines(removeLine(lines, line.lineId))}
-                      className="ms-auto text-sm text-red-700 underline"
+                      className="ms-auto inline-flex min-h-11 items-center px-2 font-medium text-danger-dark underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
                     >
                       حذف
                     </button>
                   </div>
 
                   {limitLineId === line.lineId && (
-                    <p role="alert" className="text-xs text-red-700">
+                    <p role="alert" className="text-sm text-danger-dark">
                       {MAX_QUANTITY_MESSAGE}
                     </p>
                   )}
 
-                  <input
+                  <Field
                     type="text"
                     value={line.note ?? ""}
                     onChange={(event) =>
@@ -102,31 +105,27 @@ export function Cart() {
                     maxLength={TEXT_LIMITS.itemNote}
                     placeholder="ملاحظة (اختياري)"
                     aria-label="ملاحظة (اختياري)"
-                    className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
                   />
                 </li>
               ))}
             </ul>
 
-            <div className="flex items-center justify-between text-lg font-bold">
+            <div className="flex items-center justify-between border-t border-line pt-3 text-xl font-bold">
               <span>المجموع</span>
               <span>{formatPrice(total)}</span>
             </div>
 
-            <Link
-              href="/checkout"
-              className="rounded-xl bg-emerald-700 px-4 py-3 text-center font-bold text-white active:bg-emerald-800"
-            >
+            <Link href="/checkout" className={buttonClass({ size: "lg", block: true })}>
               متابعة الطلب
             </Link>
-          </div>
+          </Card>
         )}
       </section>
 
       {count > 0 && (
         <a
           href="#cart"
-          className="fixed inset-x-4 bottom-4 mx-auto flex max-w-screen-sm items-center justify-between rounded-xl bg-zinc-900 px-4 py-3 font-medium text-white shadow-lg"
+          className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto flex min-h-14 max-w-[38rem] items-center justify-between rounded-2xl bg-ink px-5 text-lg font-bold text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
         >
           <span>عرض السلة ({count})</span>
           <span>{formatPrice(total)}</span>

@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 
+import { Button, Field, Notice } from "@/app/_components/ui";
+
 import { loginAction, type LoginState } from "../actions";
 
 const MESSAGES: Record<NonNullable<LoginState>, string> = {
@@ -17,47 +19,39 @@ export function LoginForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="font-medium">
+        <label htmlFor="email" className="font-bold">
           البريد الإلكتروني
         </label>
-        <input
+        <Field
           id="email"
           name="email"
           type="email"
           dir="ltr"
           autoComplete="username"
           required
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-end"
+          className="text-end"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="password" className="font-medium">
+        <label htmlFor="password" className="font-bold">
           كلمة المرور
         </label>
-        <input
+        <Field
           id="password"
           name="password"
           type="password"
           dir="ltr"
           autoComplete="current-password"
           required
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-end"
+          className="text-end"
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-red-700">
-          {MESSAGES[error]}
-        </p>
-      )}
+      {error && <Notice>{MESSAGES[error]}</Notice>}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-xl bg-emerald-700 px-4 py-3 font-bold text-white disabled:opacity-60"
-      >
+      <Button type="submit" size="lg" block disabled={pending}>
         {pending ? "جارٍ الدخول…" : "دخول"}
-      </button>
+      </Button>
     </form>
   );
 }

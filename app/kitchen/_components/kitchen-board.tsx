@@ -11,8 +11,18 @@ import {
 import { formatPrice } from "@/lib/domain/money";
 import type { KitchenOrderView } from "@/lib/domain/order-views";
 import { formatOrderTime } from "@/lib/domain/time";
+import type { OrderStatus } from "@/lib/domain/order";
+
+import { Badge, Button, Card, Notice, type CardTone } from "@/app/_components/ui";
 
 import { advanceOrderAction } from "../actions";
+
+/** Card tint per status, so new, preparing, and ready differ at a glance. */
+const TONES: Partial<Record<OrderStatus, CardTone>> = {
+  new: "new",
+  preparing: "preparing",
+  ready: "ready",
+};
 
 const POLL_MS = 3000;
 const NOTICE_MS = 8000;
@@ -112,12 +122,12 @@ export function KitchenBoard({ initial }: { initial: KitchenOrderView[] }) {
 
   if (sessionExpired) {
     return (
-      <p role="alert" className="text-lg text-red-700">
+      <Notice className="text-lg">
         انتهت الجلسة. سجّل الدخول من جديد.{" "}
-        <Link href="/login" className="underline">
+        <Link href="/login" className="font-bold underline">
           دخول
         </Link>
-      </p>
+      </Notice>
     );
   }
 
@@ -129,77 +139,85 @@ export function KitchenBoard({ initial }: { initial: KitchenOrderView[] }) {
   return (
     <div className="flex flex-col gap-4">
       {orphanNotices.map(([id, notice]) => (
-        <p key={id} role="alert" className="rounded-xl bg-amber-50 p-3 text-amber-900">
+        <Notice key={id} tone="accent" className="text-lg">
           طلب رقم {notice.orderNumber}: {notice.text}
-        </p>
+        </Notice>
       ))}
 
       {orders.length === 0 ? (
-        <p className="text-lg text-zinc-600">لا توجد طلبات حالياً</p>
+        <Card>
+          <p className="text-xl text-muted">لا توجد طلبات حالياً</p>
+        </Card>
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {orders.map((order) => {
             const label = KITCHEN_NEXT_ACTION_LABELS[order.status];
             const notice = notices.get(order.id);
             return (
-              <li
+              <Card
+                as="li"
                 key={order.id}
-                className="flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 shadow-sm"
+                tone={TONES[order.status] ?? "plain"}
+                className="flex flex-col gap-3"
               >
+                {order.is_large_order && (
+                  <Badge tone="ink" large className="self-start">
+                    {LARGE_ORDER_BADGE}
+                  </Badge>
+                )}
+
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-2xl font-bold">#{order.order_number}</p>
-                    <p className="text-lg">{order.customer_first_name}</p>
+                    <p className="text-5xl font-bold tabular-nums leading-none">
+                      #{order.order_number}
+                    </p>
+                    <p className="mt-2 text-2xl font-bold">{order.customer_first_name}</p>
                   </div>
-                  <div className="flex flex-col items-end gap-1 text-sm">
-                    <span className="tabular-nums">{formatOrderTime(order.created_at)}</span>
-                    <span className="rounded-full bg-zinc-100 px-2 py-0.5">
-                      {ORDER_TYPE_LABELS[order.order_type]}
-                    </span>
-                    {order.is_large_order && (
-                      <span className="rounded-full bg-red-600 px-2 py-0.5 font-bold text-white">
-                        {LARGE_ORDER_BADGE}
-                      </span>
-                    )}
+                  <div className="flex flex-col items-end gap-1.5">
+                    <Badge large className="tabular-nums">
+                      {formatOrderTime(order.created_at)}
+                    </Badge>
+                    <Badge large>{ORDER_TYPE_LABELS[order.order_type]}</Badge>
                   </div>
                 </div>
 
-                <ul className="flex flex-col gap-1 border-y border-zinc-100 py-2">
+                <ul className="flex flex-col gap-1.5 rounded-xl bg-surface p-3 text-lg">
                   {order.items.map((item, index) => (
                     <li key={index}>
                       <span className="font-bold tabular-nums">{item.quantity}×</span>{" "}
                       {item.item_name}
                       {item.note && (
-                        <span className="block text-sm text-amber-800">{item.note}</span>
+                        <span className="block text-base font-bold text-ember-dark">
+                          {item.note}
+                        </span>
                       )}
                     </li>
                   ))}
                 </ul>
 
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800">
-                    {order.status_label}
-                  </span>
-                  <span className="text-lg font-bold">{formatPrice(order.total_agorot)}</span>
+                  <span className="text-lg font-bold">{order.status_label}</span>
+                  <span className="text-2xl font-bold">{formatPrice(order.total_agorot)}</span>
                 </div>
 
                 {notice && (
-                  <p role="alert" className="text-sm text-amber-900">
+                  <Notice tone="accent" className="text-base">
                     {notice.text}
-                  </p>
+                  </Notice>
                 )}
 
                 {label && (
-                  <button
-                    type="button"
+                  <Button
+                    size="xl"
+                    block
+                    variant={order.status === "new" ? "primary" : "success"}
                     onClick={() => void advance(order)}
                     disabled={pending.has(order.id)}
-                    className="rounded-xl bg-emerald-700 px-4 py-4 text-lg font-bold text-white active:bg-emerald-800 disabled:opacity-60"
                   >
                     {label}
-                  </button>
+                  </Button>
                 )}
-              </li>
+              </Card>
             );
           })}
         </ul>

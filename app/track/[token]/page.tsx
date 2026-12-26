@@ -24,7 +24,7 @@ async function TrackedOrder({ params }: { params: Promise<{ token: string }> }) 
   try {
     view = await getTrackedOrder(token);
   } catch {
-    return <p role="alert" className="text-red-700">حدث خطأ. حاول مرة أخرى.</p>;
+    return <p role="alert" className="text-danger-dark">حدث خطأ. حاول مرة أخرى.</p>;
   }
   if (!view) notFound();
 
