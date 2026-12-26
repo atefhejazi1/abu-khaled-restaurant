@@ -37,7 +37,7 @@
 - [ ] **T1.4 Arabic base layout** (Agent)
   - Do: set the page language to Arabic and the direction to right to left. Replace the starter page with an empty layout that suits a phone and a tablet.
   - Done when: text and layout run right to left at phone and tablet widths (SRS section 6).
-- [ ] **T1.5 Supabase project** (Human)
+- [x] **T1.5 Supabase project** (Human)
   - Do: create a project on the Free plan, in a region near the restaurant. Turn off public sign-up. Put the three environment variables in `.env.local`.
   - Done when: the file exists, git ignores it, and nobody can create an account on their own (AC12.1).
 - [ ] **T1.6 Supabase clients** (Agent)
