@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT ${to}`);
   },
 }));
+vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/lib/supabase/session", () => ({
   getSessionAuth: async () => ({
     getClaims: async () =>

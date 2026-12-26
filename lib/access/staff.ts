@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { decideAccess, type AccessDecision } from "@/lib/domain/access";
 import type { StaffRole } from "@/lib/domain/order";
@@ -54,6 +55,9 @@ export async function checkAccount(
  * before this returns.
  */
 export async function requireStaffPage(allowed: readonly StaffRole[]): Promise<Staff | null> {
+  // Wait for the real request: the check reads the clock and must never run
+  // during prerendering (Cache Components, blocking-prerender-current-time).
+  await connection();
   const { decision, userId } = await checkStaff(allowed);
   if (decision.kind === "ok" && userId) return { id: userId, role: decision.role };
   if (decision.kind === "forbidden") return null;
