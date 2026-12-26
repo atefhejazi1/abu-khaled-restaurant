@@ -211,6 +211,7 @@ The agent writes SQL files. The human runs them, in order.
 - [ ] **T5.2 Try it in the restaurant** (Human)
   - Do: use the real tablet on the restaurant internet for a full lunch period, with invented names and phone numbers. Keep the screen on and plugged in.
   - Done when: AC7.1, AC7.2, and AC7.3 pass on that tablet, the sound is loud enough, and Abu Khaled has listed his remarks.
+  - Note: the workshop demo deploy runs on Vercel Hobby (educational, no real customers). Move the project to Vercel Pro before this task, as D41 and ADR-008 require.
 - [ ] **T5.3 Fix the remarks** (Agent)
   - Do: fix one remark at a time. A remark that asks for something new goes to `srs.md` first.
   - Done when: each remark is fixed or recorded as out of scope, and all tests still pass.
