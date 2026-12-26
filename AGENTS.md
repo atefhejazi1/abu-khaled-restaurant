@@ -55,6 +55,7 @@ If two files disagree, or something is marked **[?]**, stop and ask. Do not add 
 - The browser never reaches the database. All reads and writes go through server modules.
 - Pages and route handlers call modules. Only modules call the database.
 - Keep business rules in plain functions with no database or Next.js imports, so Vitest can test them.
+- Shared test helpers go in `tests/helpers/`, never in `lib/`.
 - Validate all input on the server with Zod.
 - Check the staff role on the server in every staff action and route. `proxy.ts` and hidden buttons are not permission checks.
 - Read the role from `app_metadata`, never from `user_metadata`. Never trust `getSession()` on the server.

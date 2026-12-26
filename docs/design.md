@@ -63,7 +63,7 @@ erDiagram
         int category_id FK
         string name
         string description "optional, short"
-        decimal price "shekels"
+        int price_agorot "agorot"
         boolean is_available "false = hidden"
     }
     ORDERS {
@@ -77,7 +77,7 @@ erDiagram
         string order_type "dine_in, takeaway"
         string status "new, preparing, ready, delivered, cancelled"
         string cancel_reason "null, item_unavailable, customer_request, restaurant_closed, fake_order, no_show"
-        decimal total "computed on the server"
+        int total_agorot "agorot, computed on the server"
         datetime created_at
     }
     ORDER_ITEMS {
@@ -85,7 +85,7 @@ erDiagram
         int order_id FK
         int menu_item_id FK
         string item_name "copy at order time"
-        decimal unit_price "copy at order time"
+        int unit_price_agorot "agorot, copy at order time"
         int quantity "1 to 20"
         string note "optional"
     }
@@ -103,6 +103,8 @@ erDiagram
     }
 ```
 
+Money is stored as integer agorot (1 shekel = 100 agorot) in the `_agorot` columns, never as decimals.
+
 ## 4. Permissions per Table
 
 The browser has no direct access to any table (ADR-004). The table below is what the server allows for each user.
@@ -110,7 +112,7 @@ The browser has no direct access to any table (ADR-004). The table below is what
 | Table | Customer | Kitchen | Manager |
 | --- | --- | --- | --- |
 | `CATEGORIES` | Read | Read | Read |
-| `MENU_ITEMS` | Read available items only | Read all; change `is_available` only | Read all; change `is_available` and `price`; add and edit items |
+| `MENU_ITEMS` | Read available items only | Read all; change `is_available` only | Read all; change `is_available` and `price_agorot`; add and edit items |
 | `ORDERS` | Create; read one order through its tracking token | Read, without `customer_phone` and `customer_family_name`; move to the next status; cancel within the limits in section 7 | Read all fields; cancel within the limits in section 7 |
 | `ORDER_ITEMS` | Create with the order; read with that order | Read | Read |
 | `ORDER_STATUS_HISTORY` | None | None | None |
