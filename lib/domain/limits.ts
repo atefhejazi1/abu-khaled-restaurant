@@ -16,3 +16,9 @@ export const TEXT_LIMITS = {
   customerPhone: 20,
   itemNote: 200,
 } as const;
+
+/**
+ * Large order: total strictly above 200 shekels (20000 agorot). Exactly 200
+ * is not large (design.md section 8, AC7.5, AC7.6).
+ */
+export const LARGE_ORDER_THRESHOLD_AGOROT = 20_000;

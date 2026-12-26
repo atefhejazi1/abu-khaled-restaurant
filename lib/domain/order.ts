@@ -23,3 +23,6 @@ export type CancelReason = (typeof CANCEL_REASONS)[number];
 
 export const ORDER_TYPES = ["dine_in", "takeaway"] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];
+
+export const STAFF_ROLES = ["kitchen", "manager"] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
