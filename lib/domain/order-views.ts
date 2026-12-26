@@ -35,9 +35,19 @@ export type CustomerOrderView = {
   is_large_order: boolean;
 };
 
+/** Order columns the customer view reads; fetch only these. */
+export type CustomerOrderSource = Pick<
+  OrderRow,
+  "order_number" | "order_type" | "status" | "cancel_reason" | "total_agorot"
+>;
+export type CustomerItemSource = Pick<
+  OrderItemRow,
+  "item_name" | "quantity" | "unit_price_agorot" | "note"
+>;
+
 export function toCustomerView(
-  order: OrderRow,
-  items: readonly OrderItemRow[],
+  order: CustomerOrderSource,
+  items: readonly CustomerItemSource[],
 ): CustomerOrderView {
   const hidden =
     order.cancel_reason !== null &&

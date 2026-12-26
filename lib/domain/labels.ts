@@ -1,7 +1,7 @@
 // Interface texts for statuses and cancel reasons, exactly as written in
 // design.md sections 6 and 7 and D21. Do not reword here.
 
-import type { CancelReason, OrderStatus } from "./order";
+import type { CancelReason, OrderStatus, OrderType } from "./order";
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
   new: "جديد",
@@ -30,3 +30,11 @@ export const HIDDEN_FROM_CUSTOMER: readonly CancelReason[] = [
 export const CANCELLED_CONTACT_US = "ملغي، تواصل مع المطعم";
 
 export const LARGE_ORDER_BADGE = "طلب كبير";
+
+export const ORDER_TYPE_LABELS: Record<OrderType, string> = {
+  dine_in: "هنا",
+  takeaway: "سفري",
+};
+
+/** Shown to the customer for a total above 200 shekels (AC2.5, D21). */
+export const LARGE_ORDER_CUSTOMER_MESSAGE = "قد يتصل بك المطعم للتأكد";

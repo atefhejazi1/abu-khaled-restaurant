@@ -22,3 +22,6 @@ export const TEXT_LIMITS = {
  * is not large (design.md section 8, AC7.5, AC7.6).
  */
 export const LARGE_ORDER_THRESHOLD_AGOROT = 20_000;
+
+/** Largest number of cart lines the server accepts in one order. */
+export const MAX_ORDER_LINES = 50;
