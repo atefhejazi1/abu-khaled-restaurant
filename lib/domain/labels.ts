@@ -38,3 +38,10 @@ export const ORDER_TYPE_LABELS: Record<OrderType, string> = {
 
 /** Shown to the customer for a total above 200 shekels (AC2.5, D21). */
 export const LARGE_ORDER_CUSTOMER_MESSAGE = "قد يتصل بك المطعم للتأكد";
+
+/** Kitchen button for the next step, by current status (AC8.1-AC8.3). */
+export const KITCHEN_NEXT_ACTION_LABELS: Partial<Record<OrderStatus, string>> = {
+  new: "ابدأ التحضير",
+  preparing: "جاهز",
+  ready: "تم التسليم",
+};

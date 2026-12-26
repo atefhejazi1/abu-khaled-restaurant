@@ -97,9 +97,24 @@ export type KitchenOrderView = {
   created_at: string;
 };
 
+/** Order columns the kitchen view reads; fetch only these (never the phone
+ * or the family name). */
+export type KitchenOrderSource = Pick<
+  OrderRow,
+  | "id"
+  | "order_number"
+  | "customer_first_name"
+  | "order_type"
+  | "status"
+  | "cancel_reason"
+  | "total_agorot"
+  | "created_at"
+>;
+export type KitchenItemSource = Pick<OrderItemRow, "item_name" | "quantity" | "note">;
+
 export function toKitchenView(
-  order: OrderRow,
-  items: readonly OrderItemRow[],
+  order: KitchenOrderSource,
+  items: readonly KitchenItemSource[],
 ): KitchenOrderView {
   return {
     id: order.id,
